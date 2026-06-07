@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>過去式小偵探</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        .detective-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .detective-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5); /* Blue glow */
+            border-color: #3b82f6;
+        }
+
+        .timeline-btn {
+            transition: all 0.3s ease;
+        }
+        .timeline-btn.active {
+            background-color: #eab308; /* Yellow 500 */
+            color: #0f172a;
+            transform: scale(1.1);
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.6);
+        }
+
+        /* Quiz Option Styles */
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            background-color: #334155;
+        }
+        .quiz-option.selected {
+            border-color: #eab308;
+            background-color: rgba(234, 179, 8, 0.1);
+        }
+        .quiz-option.correct {
+            border-color: #22c55e;
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+        .quiz-option.wrong {
+            border-color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 bg-fixed">
+
+    <header class="pt-12 pb-8 px-4 text-center">
+        <div class="inline-block p-4 bg-yellow-500 rounded-full text-slate-900 mb-4 shadow-[0_0_20px_rgba(234,179,8,0.5)]">
+            <i class="fas fa-user-secret text-5xl"></i>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-black mb-2 tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-200">
+            過去式小偵探
+        </h1>
+        <p class="text-slate-300 text-lg md:text-xl max-w-2xl mx-auto">
+            找出時空線索，破解文法謎題！跟著我們一起掌握動詞變裝的秘密。
+        </p>
+    </header>
+
+    <main class="container mx-auto px-4 pb-20 max-w-5xl space-y-12">
+
+        <!-- 1. Interactive Timeline -->
+        <section class="glass-panel p-6 md:p-10 fade-in">
+            <h2 class="text-2xl font-bold mb-6 text-yellow-400 flex items-center gap-2">
+                <i class="fas fa-clock"></i> 第一關：建立時間線
+            </h2>
+            <p class="text-slate-300 mb-8">點擊下方的時間點，看看動詞會發生什麼變化！</p>
+
+            <div class="relative max-w-3xl mx-auto mb-10">
+                <!-- Timeline Line -->
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-600 -translate-y-1/2 z-0"></div>
+                
+                <!-- Timeline Buttons -->
+                <div class="flex justify-between relative z-10">
+                    <button onclick="updateTimeline('past')" id="btn-past" class="timeline-btn active bg-slate-700 w-24 h-12 rounded-full border-2 border-slate-500 hover:border-yellow-400">
+                        過去
+                    </button>
+                    <button onclick="updateTimeline('present')" id="btn-present" class="timeline-btn bg-slate-700 w-24 h-12 rounded-full border-2 border-slate-500 hover:border-yellow-400">
+                        現在
+                    </button>
+                    <button onclick="updateTimeline('future')" id="btn-future" class="timeline-btn bg-slate-700 w-24 h-12 rounded-full border-2 border-slate-500 hover:border-yellow-400">
+                        未來
+                    </button>
+                </div>
+            </div>
+
+            <!-- Timeline Content Display -->
+            <div id="timeline-content" class="bg-slate-800/50 p-6 rounded-xl border border-slate-600 min-h-[150px] flex flex-col justify-center">
+                <!-- Default content (Past) loaded by JS -->
+            </div>
+        </section>
+
+        <!-- 2. The Rules (Cards) -->
+        <section class="fade-in" style="animation-delay: 0.2s;">
+            <h2 class="text-2xl font-bold mb-6 text-yellow-400 flex items-center gap-2">
+                <i class="fas fa-search"></i> 第二關：三大破案規則
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Rule 1 -->
+                <div class="detective-card glass-panel p-6" onclick="toggleCard('rule1')">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-blue-300">規則一：抓關鍵字</h3>
+                        <i class="fas fa-key text-yellow-500 text-2xl"></i>
+                    </div>
+                    <p class="text-slate-300 mb-4 text-sm">尋找句子裡的「四大天王」時間副詞。</p>
+                    <div id="rule1-detail" class="hidden mt-4 pt-4 border-t border-slate-600">
+                        <ul class="text-sm text-yellow-100 space-y-2">
+                            <li><i class="fas fa-check text-green-400 mr-2"></i><strong>Yesterday</strong> (昨天)</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i><strong>Last + 時間</strong> (上一個...)</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i><strong>時間 + ago</strong> (...之前)</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i><strong>In + 過去年份</strong></li>
+                        </ul>
+                        <div class="mt-3 p-2 bg-black/30 rounded text-sm">
+                            I <strong>played</strong> game <span class="text-yellow-400">yesterday</span>.
+                        </div>
+                    </div>
+                    <div id="rule1-hint" class="text-xs text-center text-slate-400 mt-2"><i class="fas fa-hand-pointer"></i> 點擊查看詳情</div>
+                </div>
+
+                <!-- Rule 2 -->
+                <div class="detective-card glass-panel p-6" onclick="toggleCard('rule2')">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-blue-300">規則二：左鄰右舍</h3>
+                        <i class="fas fa-people-arrows text-yellow-500 text-2xl"></i>
+                    </div>
+                    <p class="text-slate-300 mb-4 text-sm">沒時間字？看連接詞 (and/but) 旁邊的動詞！</p>
+                    <div id="rule2-detail" class="hidden mt-4 pt-4 border-t border-slate-600">
+                        <p class="text-sm text-yellow-100 mb-2">
+                            如果用 <strong>and</strong> 連接兩個動作，前面是過去式，後面也要跟著用過去式，保持「時態一致」。
+                        </p>
+                        <div class="mt-3 p-2 bg-black/30 rounded text-sm">
+                            He <strong class="text-blue-400">opened</strong> the door <span class="text-yellow-400">and</span> <strong class="text-blue-400">saw</strong> a cat.
+                        </div>
+                    </div>
+                    <div id="rule2-hint" class="text-xs text-center text-slate-400 mt-2"><i class="fas fa-hand-pointer"></i> 點擊查看詳情</div>
+                </div>
+
+                <!-- Rule 3 -->
+                <div class="detective-card glass-panel p-6" onclick="toggleCard('rule3')">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-blue-300">規則三：時光機</h3>
+                        <i class="fas fa-space-awesome text-yellow-500 text-2xl"></i>
+                    </div>
+                    <p class="text-slate-300 mb-4 text-sm">注意 When, Before, After 等連接詞建立的時空。</p>
+                    <div id="rule3-detail" class="hidden mt-4 pt-4 border-t border-slate-600">
+                        <p class="text-sm text-yellow-100 mb-2">
+                            只要其中一個子句的動作被鎖定在過去，另一個子句通常也要跟著回到過去。
+                        </p>
+                        <div class="mt-3 p-2 bg-black/30 rounded text-sm">
+                            <span class="text-yellow-400">When</span> I <strong class="text-blue-400">got</strong> home, he <strong class="text-blue-400">was</strong> sleeping.
+                        </div>
+                    </div>
+                    <div id="rule3-hint" class="text-xs text-center text-slate-400 mt-2"><i class="fas fa-hand-pointer"></i> 點擊查看詳情</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. The Quiz -->
+        <section class="glass-panel p-6 md:p-10 fade-in flex flex-col md:flex-row gap-8" style="animation-delay: 0.4s;">
+            
+            <!-- Quiz Character/Info -->
+            <div class="w-full md:w-1/3 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-slate-600 pb-6 md:pb-0 md:pr-6">
+                <div class="w-32 h-32 bg-blue-900 rounded-full border-4 border-yellow-500 flex items-center justify-center mb-4 relative overflow-hidden">
+                    <i class="fas fa-user-graduate text-6xl text-blue-300 relative z-10 mt-4"></i>
+                    <div class="absolute bottom-0 w-full h-1/3 bg-blue-800"></div>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">最終測驗</h3>
+                <p class="text-slate-400 text-sm">運用你剛學到的三條破案規則，找出正確的動詞！</p>
+                
+                <!-- Progress Indicator -->
+                <div class="mt-6 w-full">
+                    <div class="flex justify-between text-xs text-yellow-500 mb-1 font-bold">
+                        <span>進度</span>
+                        <span id="quiz-progress-text">1 / 3</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5">
+                        <div id="quiz-progress-bar" class="bg-yellow-500 h-2.5 rounded-full" style="width: 33%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Content -->
+            <div class="w-full md:w-2/3 flex flex-col justify-between">
+                <div id="quiz-container">
+                    <!-- Dynamic Question Area -->
+                    <div class="mb-6">
+                        <h4 id="question-text" class="text-lg md:text-xl font-medium leading-relaxed whitespace-pre-line text-white">
+                            載入題目中...
+                        </h4>
+                    </div>
+
+                    <!-- Dynamic Options Area -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <!-- Feedback Area (Hidden initially) -->
+                    <div id="feedback-area" class="mt-6 p-4 rounded-lg hidden flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl mt-1"></div>
+                        <div>
+                            <h5 id="feedback-title" class="font-bold text-lg mb-1"></h5>
+                            <p id="feedback-rationale" class="text-sm opacity-90"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="mt-8 text-right">
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105">
+                        下一題 <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                    <button id="restart-btn" onclick="initQuiz()" class="hidden bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105">
+                        重新挑戰 <i class="fas fa-redo ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* --- 1. Timeline Logic --- */
+        const timelineData = {
+            past: {
+                title: "過去 (Past)",
+                desc: "表示事情已經發生，而且結束了！這是我們今天的主角。",
+                formula: "主詞 + 過去式動詞 (V-ed) + 過去時間",
+                exampleEn: "I built a huge castle yesterday.",
+                exampleZh: "我昨天建了一座巨大的城堡。",
+                color: "text-yellow-400"
+            },
+            present: {
+                title: "現在 (Present)",
+                desc: "表示現在的習慣、不變的真理或經常做的事。",
+                formula: "主詞 + 原形動詞 (V) / 動詞加s (V-s)",
+                exampleEn: "I build a house in Minecraft every day.",
+                exampleZh: "我每天都在麥塊裡蓋房子。",
+                color: "text-blue-400"
+            },
+            future: {
+                title: "未來 (Future)",
+                desc: "表示還沒發生，打算在未來做的事情。",
+                formula: "主詞 + will / be going to + 原形動詞",
+                exampleEn: "I will build a farm tomorrow.",
+                exampleZh: "我明天將會蓋一座農場。",
+                color: "text-green-400"
+            }
+        };
+
+        function updateTimeline(timeObj) {
+            // Update Buttons
+            document.querySelectorAll('.timeline-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.replace('text-slate-900', 'text-white');
+            });
+            const activeBtn = document.getElementById(`btn-${timeObj}`);
+            activeBtn.classList.add('active');
+            
+            // Update Content
+            const data = timelineData[timeObj];
+            const contentDiv = document.getElementById('timeline-content');
+            
+            // Re-trigger animation
+            contentDiv.classList.remove('fade-in');
+            void contentDiv.offsetWidth; // trigger reflow
+            contentDiv.classList.add('fade-in');
+
+            contentDiv.innerHTML = `
+                <h3 class="text-xl font-bold ${data.color} mb-2">${data.title}</h3>
+                <p class="text-slate-300 text-sm mb-4">${data.desc}</p>
+                <div class="bg-black/40 p-3 rounded border border-slate-600 mb-3">
+                    <span class="text-xs text-slate-400 block mb-1">公式：</span>
+                    <span class="font-mono text-sm text-white">${data.formula}</span>
+                </div>
+                <div class="pl-3 border-l-4 border-${data.color.split('-')[1]}-500">
+                    <p class="text-lg font-medium text-white">"${data.exampleEn}"</p>
+                    <p class="text-sm text-slate-400">${data.exampleZh}</p>
+                </div>
+            `;
+        }
+
+        /* --- 2. Card Logic --- */
+        function toggleCard(ruleId) {
+            const detail = document.getElementById(`${ruleId}-detail`);
+            const hint = document.getElementById(`${ruleId}-hint`);
+            
+            if (detail.classList.contains('hidden')) {
+                detail.classList.remove('hidden');
+                detail.classList.add('fade-in');
+                hint.classList.add('hidden');
+            } else {
+                detail.classList.add('hidden');
+                detail.classList.remove('fade-in');
+                hint.classList.remove('hidden');
+            }
+        }
+
+        /* --- 3. Quiz Logic --- */
+        const quizData = [
+            {
+                question: "請找出線索，並選出正確的動詞：\n\nI _______ to the Taoyuan City Library to borrow some books last weekend.",
+                options: [
+                    { text: "go", isCorrect: false, rationale: "句子描述的是發生在過去的事情，不能使用原形動詞。" },
+                    { text: "goes", isCorrect: false, rationale: "除了時態不對，goes 只能用於第三人稱單數，與主詞 I 不合。" },
+                    { text: "went", isCorrect: true, rationale: "句尾出現了「last weekend（上週末）」，這是明確的過去時間線索，所以動詞要使用 go 的不規則過去式 went。" },
+                    { text: "am going", isCorrect: false, rationale: "這是現在進行式，用來表示現在正在進行或即將發生的動作，與句尾的時間點矛盾。" }
+                ]
+            },
+            {
+                question: "請觀察前後文，選出最適合的動詞：\n\nMy brother bought a hamburger at McDonald's and _______ it quickly.",
+                options: [
+                    { text: "eat", isCorrect: false, rationale: "原形動詞無法與前面的過去式動詞保持時態一致。" },
+                    { text: "eats", isCorrect: false, rationale: "雖然主詞是第三人稱單數，但整個動作已經在過去發生完畢，不能使用現在式。" },
+                    { text: "ate", isCorrect: true, rationale: "連接詞 and 前面的 bought（買）是過去式，代表這是一連串在過去發生的動作，所以後面也要跟著用過去式 ate。" },
+                    { text: "eating", isCorrect: false, rationale: "這裡需要一個完整的動詞來表達動作，單獨加上 -ing 無法構成正確的時態。" }
+                ]
+            },
+            {
+                question: "請透過連接詞尋找時空背景，選出正確答案：\n\nWhen I _______ the game of Minecraft, my friends were already building a castle.",
+                options: [
+                    { text: "join", isCorrect: false, rationale: "從後面的句子可以看出整件事已經發生過了，這裡不能用現在式。" },
+                    { text: "joins", isCorrect: false, rationale: "時態錯誤，且主詞是 I，不能加上表示第三人稱單數的 s。" },
+                    { text: "joined", isCorrect: true, rationale: "逗號後面的 were building（當時正在蓋）表示整個事件發生的背景在過去。因此，當下「加入」這個動作也必須切換到過去時空，使用過去式 joined。" },
+                    { text: "will join", isCorrect: false, rationale: "這是未來式，與後半句「當時已經在蓋城堡」的過去情境完全不搭。" }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('restart-btn').classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // Update UI
+            document.getElementById('question-text').textContent = currentQ.question;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-area').classList.add('hidden');
+            
+            // Update Progress
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('quiz-progress-text').textContent = `${currentQuestionIndex + 1} / ${quizData.length}`;
+
+            // Render Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option w-full text-left p-4 rounded-lg border-2 border-slate-600 bg-slate-800 text-white font-medium';
+                btn.innerHTML = `<span class="inline-block w-6 font-bold text-slate-400">${String.fromCharCode(65 + index)}.</span> ${opt.text}`;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, btnElement) {
+            if (hasAnswered) return; // Prevent multiple clicks
+            hasAnswered = true;
+
+            const currentQ = quizData[currentQuestionIndex];
+            const selectedOption = currentQ.options[selectedIndex];
+            const optionsContainer = document.getElementById('options-container');
+            
+            // Disable all buttons and show correct/wrong
+            Array.from(optionsContainer.children).forEach((childBtn, idx) => {
+                childBtn.style.pointerEvents = 'none'; // disable clicks
+                if (quizData[currentQuestionIndex].options[idx].isCorrect) {
+                    childBtn.classList.add('correct');
+                    childBtn.classList.remove('border-slate-600');
+                } else if (idx === selectedIndex) {
+                    childBtn.classList.add('wrong');
+                    childBtn.classList.remove('border-slate-600');
+                }
+            });
+
+            // Show Feedback
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackRationale = document.getElementById('feedback-rationale');
+
+            feedbackArea.classList.remove('hidden', 'bg-green-900/50', 'bg-red-900/50', 'text-green-400', 'text-red-400');
+            
+            if (selectedOption.isCorrect) {
+                score++;
+                feedbackArea.classList.add('bg-green-900/50', 'text-green-400');
+                feedbackIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                feedbackTitle.textContent = '破案成功！';
+            } else {
+                feedbackArea.classList.add('bg-red-900/50', 'text-red-400');
+                feedbackIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
+                feedbackTitle.textContent = '偵探，再想想看！';
+            }
+            
+            feedbackRationale.textContent = selectedOption.rationale;
+            feedbackArea.classList.add('fade-in');
+
+            // Show Next/Restart Button
+            if (currentQuestionIndex < quizData.length - 1) {
+                document.getElementById('next-btn').classList.remove('hidden');
+            } else {
+                showFinalResult();
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showFinalResult() {
+            document.getElementById('restart-btn').classList.remove('hidden');
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackRationale = document.getElementById('feedback-rationale');
+
+            feedbackArea.className = 'mt-6 p-4 rounded-lg flex items-start gap-3 fade-in bg-blue-900/50 text-blue-300';
+            feedbackIcon.innerHTML = '<i class="fas fa-trophy"></i>';
+            feedbackTitle.textContent = `測驗結束！你的得分：${score} / ${quizData.length}`;
+            
+            if (score === quizData.length) {
+                feedbackRationale.textContent = "太厲害了！你已經是一位合格的過去式神探！";
+            } else {
+                feedbackRationale.textContent = "很棒的嘗試！再複習一下上面的三大規則，下次一定能全對。";
+            }
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            updateTimeline('past'); // Init timeline
+            initQuiz(); // Init quiz
+        };
+    </script>
+</body>
+</html>
